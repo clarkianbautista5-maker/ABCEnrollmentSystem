@@ -1,4 +1,4 @@
-﻿Sa reports Isang name lang ni clark and then buong subject kung anong inenrolan nya sa class per subject.
+﻿Sa reports Isang name lang ni clark and then buong subject kung anong inenrolan nya sa class per subject.(done).
 
 roles - add atleast one more role like staff/teacher
 - Registrar - Full access to student,enroll , reports, but only view in teachers, subjects, sections

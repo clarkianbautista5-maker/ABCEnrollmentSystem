@@ -913,7 +913,7 @@ namespace ABCEnrollmentSystem
                         reportData = ReportRepository.GetClassListPerSection(txtReportsSchoolYear.Text);
                         break;
                     case 1:
-                        reportTitle = "Class List Per Subject";
+                        reportTitle = "Subjects Enrolled Per Student";
                         reportData = ReportRepository.GetClassListPerSubject(txtReportsSchoolYear.Text);
                         break;
                     default:
@@ -955,6 +955,13 @@ namespace ABCEnrollmentSystem
             _reportInfo = isTeacherReport ? "Date: " + today : "School Year: " + schoolYear + "   Date: " + today;
             _reportLines = new List<string>();
 
+            // per student
+            if (cboReportType.SelectedIndex == 1)
+            {
+                BuildStudentLines(reportData);
+                return;
+            }
+
             string currentGroup = null;
             int groupIndex = 0;
             int itemCount = 0;
@@ -984,6 +991,44 @@ namespace ABCEnrollmentSystem
 
                 _reportLines[groupIndex] = group + " (" + itemCount + ")";
                 _reportLines.Add("     " + item);
+            }
+        }
+
+        // student: subjects
+        private void BuildStudentLines(DataTable reportData)
+        {
+            SortedDictionary<string, List<string>> byStudent = new SortedDictionary<string, List<string>>();
+
+            foreach (DataRow row in reportData.Rows)
+            {
+                string subject = row["GroupName"].ToString();
+                string student = row["Item"].ToString();
+
+                if (student == "(none)")
+                {
+                    continue; // skip empty
+                }
+
+                if (!byStudent.ContainsKey(student))
+                {
+                    byStudent[student] = new List<string>();
+                }
+                byStudent[student].Add(subject);
+            }
+
+            foreach (var pair in byStudent)
+            {
+                if (_reportLines.Count > 0)
+                {
+                    _reportLines.Add("");
+                }
+
+                _reportLines.Add(pair.Key + " (" + pair.Value.Count + ")");
+
+                foreach (string subject in pair.Value)
+                {
+                    _reportLines.Add("     " + subject);
+                }
             }
         }
 
@@ -1279,4 +1324,3 @@ namespace ABCEnrollmentSystem
         }
     }
 }
-    
