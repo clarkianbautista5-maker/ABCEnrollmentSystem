@@ -9,8 +9,10 @@ namespace ABCEnrollmentSystem
     {
         public void add(EnrollmentRecord e)
         {
+            Session.RequireAdmin();
+
             string sql = "INSERT INTO Enrollments (StudentID, SubjectCode, SectionCode, SchoolYear) " +
-             "VALUES (@StudentID, @SubjectCode, @SectionCode, @SchoolYear)";
+                         "VALUES (@StudentID, @SubjectCode, @SectionCode, @SchoolYear)";
 
             Dictionary<string, object> values = new Dictionary<string, object>();
             values["@StudentID"] = e.StudentID;
@@ -20,21 +22,36 @@ namespace ABCEnrollmentSystem
 
             foreach (EnrollmentRecord existing in GetAll())
             {
-                if (existing.StudentID == e.StudentID && existing.SubjectCode == e.SubjectCode && existing.SectionCode == e.SectionCode && existing.SchoolYear == e.SchoolYear)
+                if (existing.StudentID == e.StudentID && existing.SubjectCode == e.SubjectCode &&
+                    existing.SectionCode == e.SectionCode && existing.SchoolYear == e.SchoolYear)
                 {
                     throw new DuplicateRecordException("Enrollment record already exists.");
                 }
             }
             Database.Execute(sql, values);
         }
-        
 
         public List<EnrollmentRecord> GetAll()
         {
+            Session.RequireLogin();
 
-            DataTable table = Database.GetTable("SELECT * FROM Enrollments ORDER BY EnrollmentID", null);
+            DataTable table;
+            if (Session.IsAdmin)
+            {
+                table = Database.GetTable("SELECT * FROM Enrollments ORDER BY EnrollmentID", null);
+            }
+            else
+            {
+                if (!Session.IsTeacher || string.IsNullOrEmpty(Session.TeacherId))
+                    throw new UnauthorizedAccessException("Teacher access required.");
+
+                table = Database.GetTable(
+                    "SELECT e.* FROM Enrollments e " +
+                    "INNER JOIN Subjects s ON e.SubjectCode = s.SubjectCode " +
+                    "WHERE s.TeacherId=@k ORDER BY e.EnrollmentID", Session.TeacherId);
+            }
+
             List<EnrollmentRecord> list = new List<EnrollmentRecord>();
-            
             foreach (DataRow row in table.Rows)
             {
                 EnrollmentRecord record = new EnrollmentRecord

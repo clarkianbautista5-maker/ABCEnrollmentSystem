@@ -49,7 +49,20 @@ namespace ABCEnrollmentSystem.Forms
 
             txtUser.Focus();
         }
+        private bool CheckPassword(DataRow row, string password)
+        {
+            string stored = row["Password"].ToString();
 
+            if (stored.StartsWith("PBKDF2$"))
+                return PasswordHasher.Verify(password, stored);
+
+            if (stored == password)
+            {
+                UserRepository.UpgradePassword(Convert.ToInt32(row["UserId"]), password);
+                return true;
+            }
+            return false;
+        }
         private void btnLogIn_Click(object sender, EventArgs e)
         {
             ClearErrors();
@@ -75,20 +88,30 @@ namespace ABCEnrollmentSystem.Forms
             {
                 return;
             }
+
             try
             {
-                DataTable table = Database.GetTable("SELECT Username, Password FROM Users WHERE Username = @k", username);
+                DataTable table = Database.GetTable(
+                    "SELECT UserId, Username, Password, Role, TeacherId FROM Users WHERE Username = @k", username);
 
-                if (table.Rows.Count == 1 && table.Rows[0]["Password"].ToString() == password)
+                if (table.Rows.Count == 1 && CheckPassword(table.Rows[0], password))
                 {
-                    Session.CurrentUser = username;
+                    DataRow row = table.Rows[0];
+
+                    Session.Start(
+                        Convert.ToInt32(row["UserId"]),
+                        row["Username"].ToString(),
+                        row["Role"].ToString(),
+                        row["TeacherId"].ToString());
+
                     LogRepository.AddUserLog("Login");
 
-                    this.Hide();                    
+                    this.Hide();
                     MainForm main = new MainForm();
-                    main.ShowDialog();       
+                    main.ShowDialog();
 
- 
+                    Session.Clear();
+
                     txtUser.Clear();
                     txtPass.Clear();
                     ClearErrors();

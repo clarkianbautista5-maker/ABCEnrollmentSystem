@@ -5,42 +5,75 @@ using System.Text;
 
 namespace ABCEnrollmentSystem
 {
-    internal class StudentRepository :IRepository<Student>
+    internal class StudentRepository : IRepository<Student>
     {
+        private static string MyId()
+        {
+            Session.RequireLogin();
+            if (!Session.IsTeacher || string.IsNullOrEmpty(Session.TeacherId))
+                throw new UnauthorizedAccessException("Teacher access required.");
+            return Session.TeacherId;
+        }
+
         public List<Student> GetAll() //1
         {
-            DataTable table = Database.GetTable("SELECT * FROM Students ORDER BY LastName, FirstName", null);
-            return ToList(table);
+            Session.RequireLogin();
+
+            if (Session.IsAdmin)
+                return ToList(Database.GetTable("SELECT * FROM Students ORDER BY LastName, FirstName", null));
+
+            string sql =
+                "SELECT * FROM Students WHERE StudentId IN (" +
+                "SELECT e.StudentID FROM Enrollments e " +
+                "INNER JOIN Subjects s ON e.SubjectCode = s.SubjectCode " +
+                "WHERE s.TeacherId=@k) ORDER BY LastName, FirstName";
+            return ToList(Database.GetTable(sql, MyId()));
         }
 
         public Student GetByID(string id) //2
         {
-            DataTable table = Database.GetTable("SELECT * FROM Students WHERE StudentID=@k", id);
+            Session.RequireLogin();
 
-            List<Student> list = ToList(table);
-
-            if (list.Count == 0) // no no student id found
+            if (Session.IsAdmin)
             {
-                return null;
+                List<Student> list = ToList(Database.GetTable("SELECT * FROM Students WHERE StudentID=@k", id));
+                return list.Count == 0 ? null : list[0];
             }
-            return list[0];
+
+            foreach (Student s in GetAll())
+            {
+                if (s.StudentId == id)
+                    return s;
+            }
+            return null;
         }
 
         public List<Student> Search(string keyword) //3
         {
-            string sql =
-                "SELECT * FROM Students WHERE " +
-                "StudentId LIKE @k OR FirstName LIKE @k OR MiddleName LIKE @k OR LastName LIKE @k " +
-                "OR (FirstName + ' ' + LastName) LIKE @k " +
-                "OR (FirstName + ' ' + MiddleName + ' ' + LastName) LIKE @k " +
-                "OR (LastName + ', ' + FirstName) LIKE @k " +
-                "ORDER BY LastName, FirstName";
+            Session.RequireLogin();
 
-            return ToList(Database.GetTable(sql, "%" + keyword + "%"));
+            if (Session.IsAdmin)
+            {
+                string sql =
+                    "SELECT * FROM Students WHERE " +
+                    "StudentId LIKE @k OR FirstName LIKE @k OR MiddleName LIKE @k OR LastName LIKE @k " +
+                    "OR (FirstName + ' ' + LastName) LIKE @k " +
+                    "OR (FirstName + ' ' + MiddleName + ' ' + LastName) LIKE @k " +
+                    "OR (LastName + ', ' + FirstName) LIKE @k " +
+                    "ORDER BY LastName, FirstName";
+                return ToList(Database.GetTable(sql, "%" + keyword + "%"));
+            }
+
+            string key = (keyword ?? "").Trim();
+            List<Student> mine = GetAll();
+            mine.RemoveAll(s => key.Length > 0 && !Matches(s, key));
+            return mine;
         }
 
         public void Add(Student s)
         {
+            Session.RequireAdmin();
+
             string sql =
                 "INSERT INTO Students (StudentId, FirstName, MiddleName, LastName, HouseNo, Street, " +
                 "Municipality, Province, ZipCode, DateOfBirth, Gender, Mobile, Landline, Email, " +
@@ -49,7 +82,7 @@ namespace ABCEnrollmentSystem
                 "@Municipality, @Province, @ZipCode, @DateOfBirth, @Gender, @Mobile, @Landline, @Email, " +
                 "@GuardianName, @GuardianAddress, @GuardianMobile, @GuardianLandline)";
 
-            if(GetByID(s.StudentId) != null)
+            if (GetByID(s.StudentId) != null)
             {
                 throw new DuplicateRecordException($"Student ID {s.StudentId} already exists.");
             }
@@ -58,13 +91,14 @@ namespace ABCEnrollmentSystem
 
         public void Update(Student s)
         {
+            Session.RequireAdmin();
+
             string sql =
                 "UPDATE Students SET FirstName=@FirstName, MiddleName=@MiddleName, LastName=@LastName, " +
                 "HouseNo=@HouseNo, Street=@Street, Municipality=@Municipality, Province=@Province, " +
                 "ZipCode=@ZipCode, DateOfBirth=@DateOfBirth, Gender=@Gender, Mobile=@Mobile, " +
                 "Landline=@Landline, Email=@Email, GuardianName=@GuardianName, GuardianAddress=@GuardianAddress, " +
                 "GuardianMobile=@GuardianMobile, GuardianLandline=@GuardianLandline WHERE StudentId=@StudentId";
-            Database.Execute(sql, ToValues(s));
 
             int rows = Database.Execute(sql, ToValues(s));
             if (rows == 0)
@@ -75,16 +109,22 @@ namespace ABCEnrollmentSystem
 
         public void Delete(string id)
         {
+            Session.RequireAdmin();
+
             Dictionary<string, object> values = new Dictionary<string, object>();
             values["@id"] = id;
 
             int rows = Database.Execute("DELETE FROM Students WHERE StudentId=@id", values);
-
             if (rows == 0)
             {
                 throw new RecordNotFoundException($"Student ID {id} not found.");
             }
+        }
 
+        private static bool Matches(Student s, string key)
+        {
+            string all = s.StudentId + " " + s.FirstName + " " + s.MiddleName + " " + s.LastName;
+            return all.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private Dictionary<string, object> ToValues(Student s)
@@ -139,6 +179,5 @@ namespace ABCEnrollmentSystem
             }
             return list;
         }
-
     }
 }

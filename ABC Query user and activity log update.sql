@@ -10,6 +10,9 @@ CREATE TABLE Teachers (
     FirstName NVARCHAR(50) NOT NULL,
     MiddleName NVARCHAR(50) NULL,
     LastName NVARCHAR(50) NOT NULL
+    CONSTRAINT UQ_Users_Username UNIQUE (Username),
+    CONSTRAINT CK_Users_Role CHECK (Role IN ('ADMIN', 'TEACHER')),
+    CONSTRAINT FK_Users_Teachers FOREIGN KEY (TeacherId) REFERENCES Teachers(TeacherId)
 );
 
 CREATE TABLE Sections (
@@ -67,8 +70,11 @@ Username nvarchar(50) not null,
 Password nvarchar(100) not null,
 constraint UQ_Users_Username unique (Username)
 );
-insert into Users (Username, Password) values
-('admin', 'admin123');
+INSERT INTO Users (Username, Password, Role, TeacherId) VALUES
+('admin',   'admin123',   'ADMIN',   NULL),
+('msantos', 'teacher123', 'TEACHER', 'T-001'),
+('jgarcia', 'teacher123', 'TEACHER', 'T-002');
+
 
 GO
 
@@ -105,5 +111,16 @@ INSERT INTO Subjects (SubjectCode, SubjectName, Description, Units, TeacherId) V
 ('MATH11', 'General Mathematics', 'Core subject', 3, 'T-001'),
 ('ENG11', 'Oral Communication', 'Core subject', 3, 'T-002'),
 ('PHY11', 'Physical Science', 'Science subject', 3, 'T-001');
+INSERT INTO Students (StudentId, FirstName, LastName, DateOfBirth, Gender, Email, HouseNo, Street, GuardianName, GuardianMobile) VALUES
+('S-001', 'Ana',   'Cruz',  '2009-03-14', 'Female', 'ana@mail.com',   '12', 'Rizal St',  'Rosa Cruz',  '09171234567'),
+('S-002', 'Ben',   'Lim',   '2009-07-02', 'Male',   'ben@mail.com',   '45', 'Mabini St', 'Carlos Lim', '09181234567'),
+('S-003', 'Carla', 'Reyes', '2008-11-21', 'Female', 'carla@mail.com', '7',  'Luna St',   'Mila Reyes', '09191234567');
+
+INSERT INTO Enrollments (StudentId, SubjectCode, SectionCode, SchoolYear) VALUES
+('S-001', 'MATH11', 'SEC-A', '2026-2027'),
+('S-001', 'ENG11',  'SEC-A', '2026-2027'),
+('S-002', 'MATH11', 'SEC-A', '2026-2027'),
+('S-002', 'PHY11',  'SEC-A', '2026-2027'),
+('S-003', 'ENG11',  'SEC-B', '2026-2027');
 GO
 

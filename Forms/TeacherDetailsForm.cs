@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Text;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace ABCEnrollmentSystem.Forms
@@ -12,6 +13,8 @@ namespace ABCEnrollmentSystem.Forms
     {
         private IRepository<Teacher> _repo;
         private Teacher _teacher;
+        private int _step = 1;   // 1 = teacher details, 2 = login account (Add lang)
+
         public TeacherDetailsForm(IRepository<Teacher> repo, Teacher teacher)
         {
             InitializeComponent();
@@ -26,13 +29,64 @@ namespace ABCEnrollmentSystem.Forms
                 txtLastName.Text = _teacher.LastName;
                 txtTeacherId.ReadOnly = true;
             }
+
+            ShowStep(1);
+
+            this.Load += (s, e) =>
+            {
+                if (_teacher == null && !Session.IsAdmin)
+                {
+                    MessageBox.Show("Only the administrator can add a teacher.",
+                        "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    DialogResult = DialogResult.Cancel;
+                    Close();
+                }
+            };
+        }
+
+        // Nagpapalit sa pagitan ng detalye ng teacher at ng account panel
+        private void ShowStep(int step)
+        {
+            _step = step;
+            bool account = (step == 2);
+
+            foreach (Control c in groupBox1.Controls)
+            {
+                if (c != pnlAccount)
+                    c.Visible = !account;
+            }
+
+            pnlAccount.Visible = account;
+            if (account)
+                pnlAccount.BringToFront();
+
+            groupBox1.Text = account ? "Login Account" : "Teacher Details";
+            btnSave.Text = "Save";
+            btnCancel.Text = account ? "Back" : "Cancel";
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            if(!ValidateInput()) //false if valid //true if invalid
+            if (_step == 1)
             {
-                return;
+                if (!ValidateInput()) //false if valid //true if invalid
+                {
+                    return;
+                }
+
+                if (_teacher == null)
+                {
+                    ShowStep(2);
+                    txtUsername.Focus();
+                    return;
+                }
+            }
+            else
+            {
+                if (!ValidateAccount())
+                {
+                    return;
+                }
             }
 
             try
@@ -40,7 +94,12 @@ namespace ABCEnrollmentSystem.Forms
                 Teacher t = GetTeacher();
                 if (_teacher == null)
                 {
-                    _repo.Add(t);
+                    TeacherRepository teacherRepo = _repo as TeacherRepository;
+                    if (teacherRepo == null)
+                    {
+                        throw new InvalidOperationException("Teacher repository is required to create an account.");
+                    }
+                    teacherRepo.AddWithAccount(t, txtUsername.Text.Trim(), txtPassword.Text);
                 }
                 else
                 {
@@ -56,19 +115,33 @@ namespace ABCEnrollmentSystem.Forms
             {
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+            catch (UnauthorizedAccessException ex)
+            {
+                MessageBox.Show(ex.Message, "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message, "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (Exception ex)
             {
                 MessageBox.Show("An unexpected error occurred: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
+            if (_step == 2)
+            {
+                ShowStep(1);
+                return;
+            }
+
             DialogResult = DialogResult.Cancel;
             Close();
         }
 
+        // Teacher ID at pangalan
         public bool ValidateInput()
         {
             if (string.IsNullOrWhiteSpace(txtTeacherId.Text))
@@ -91,13 +164,39 @@ namespace ABCEnrollmentSystem.Forms
             }
             return true;
         }
+
+        // Username at password
+        private bool ValidateAccount()
+        {
+            if (string.IsNullOrWhiteSpace(txtUsername.Text))
+            {
+                MessageBox.Show("Username is required.", "Missing Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtUsername.Focus();
+                return false;
+            }
+            if (txtPassword.Text.Length < 8)
+            {
+                MessageBox.Show("Password must be at least 8 characters.", "Weak Password", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtPassword.Focus();
+                return false;
+            }
+            if (txtPassword.Text != txtConfirm.Text)
+            {
+                MessageBox.Show("Passwords do not match.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtConfirm.Clear();
+                txtConfirm.Focus();
+                return false;
+            }
+            return true;
+        }
+
         public Teacher GetTeacher()
         {
             Teacher t = new Teacher();
-            t.TeacherId = txtTeacherId.Text;
-            t.FirstName = txtFirstName.Text;
-            t.MiddleName = txtMiddleName.Text;
-            t.LastName = txtLastName.Text;
+            t.TeacherId = txtTeacherId.Text.Trim();
+            t.FirstName = txtFirstName.Text.Trim();
+            t.MiddleName = txtMiddleName.Text.Trim();
+            t.LastName = txtLastName.Text.Trim();
             return t;
         }
     }
