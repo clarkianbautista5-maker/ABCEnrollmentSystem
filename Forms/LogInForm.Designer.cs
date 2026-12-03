@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LogInForm));
             groupBox1 = new GroupBox();
             lblerrorpass = new Label();
@@ -50,6 +51,7 @@
             label8 = new Label();
             groupBox2 = new GroupBox();
             label12 = new Label();
+            Timer = new System.Windows.Forms.Timer(components);
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
             groupBox2.SuspendLayout();
@@ -287,9 +289,9 @@
             groupBox2.Controls.Add(lblTimeDisplay);
             groupBox2.Controls.Add(label7);
             groupBox2.Controls.Add(lbldatedisplay);
-            groupBox2.Location = new Point(-3, -10);
+            groupBox2.Location = new Point(-3, -11);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(289, 840);
+            groupBox2.Size = new Size(289, 841);
             groupBox2.TabIndex = 16;
             groupBox2.TabStop = false;
             // 
@@ -302,6 +304,11 @@
             label12.TabIndex = 17;
             label12.Text = "S.Y. 2026-2027";
             label12.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // Timer
+            // 
+            Timer.Interval = 1000;
+            Timer.Tick += Timer_Tick;
             // 
             // LogInForm
             // 
@@ -347,5 +354,6 @@
         private Label label8;
         private GroupBox groupBox2;
         private Label label12;
+        private System.Windows.Forms.Timer Timer;
     }
 }

@@ -42,6 +42,12 @@ namespace ABCEnrollmentSystem
             dgvTeachers.AutoGenerateColumns = false;
             dgvSections.AutoGenerateColumns = false;
 
+           btnddb.Click += btnDashboard_Click;
+            btnstu.Click += btnStudents_Click;
+            btnSub.Click += btnSubjects_Click;
+            btnSect.Click += btnSections_Click;
+            btnSumm.Click += btnReports_Click;
+
             if (Session.IsTeacher)
             {
                 SetupTeacherStudentsView();
@@ -64,6 +70,28 @@ namespace ABCEnrollmentSystem
             {
                 lblKpiTeachers.Visible = false;
             }
+
+            // ===== Sidebar modules na admin lang =====
+            btnTeachers.Visible = false;
+            btnEnroll.Visible = false;
+            btnUserLog.Visible = false;
+            btnActivityLog.Visible = false;
+
+            // ===== Students: view/search lang =====
+            btnStudentsAdd.Visible = false;
+            btnStudentsUpdate.Visible = false;
+            btnStudentsDelete.Visible = false;
+            btnStudentsEnroll.Visible = false;
+
+            // ===== Subjects: view/search lang =====
+            btnSubjectsAdd.Visible = false;
+            btnSubjectsUpdate.Visible = false;
+            btnSubjectsDelete.Visible = false;
+
+            // ===== Sections: view/search lang =====
+            btnSectionsAdd.Visible = false;
+            btnSectionsUpdate.Visible = false;
+            btnSectionsDelete.Visible = false;
         }
 
         private bool AdminOnly()
@@ -1436,7 +1464,14 @@ namespace ABCEnrollmentSystem
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-
+            flpTeacher.Visible = Session.IsTeacher;
+            if (Session.IsTeacher)
+            {
+                btnDashboard.Visible = btnStudents.Visible = btnSubjects.Visible =
+                btnSections.Visible = btnReports.Visible = false;
+                btnTeachers.Visible = btnEnroll.Visible =
+                btnUserLog.Visible = btnActivityLog.Visible = false;
+            }
         }
 
         private void dgvStudents_CellContentClick(object sender, DataGridViewCellEventArgs e)

@@ -17,9 +17,6 @@ namespace ABCEnrollmentSystem.Forms
         {
             InitializeComponent();
             ClearErrors();
-            txtUser.KeyDown += txtUser_KeyDown;
-            txtPass.KeyDown += txtPass_KeyDown;
-
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
@@ -44,10 +41,8 @@ namespace ABCEnrollmentSystem.Forms
 
         private void LogInForm_Load(object sender, EventArgs e)
         {
-            lbldatedisplay.Text = DateTime.Now.ToString("MMMM dd, yyyy");
-            lblTimeDisplay.Text = DateTime.Now.ToString("hh:mm tt");
-
-            txtUser.Focus();
+            UpdateDateTime();
+            Timer.Start();
         }
         private bool CheckPassword(DataRow row, string password)
         {
@@ -166,6 +161,24 @@ namespace ABCEnrollmentSystem.Forms
                 e.SuppressKeyPress = true;
             }
 
+        }
+
+        private void Timer_Tick(object sender, EventArgs e)
+        {
+            UpdateDateTime();
+        }
+        private void UpdateDateTime()
+        {
+            DateTime now = DateTime.Now;
+
+            string date = now.ToString("MMMM dd, yyyy");
+            string time = now.ToString("hh:mm tt");
+
+            if (lbldatedisplay.Text != date)
+                lbldatedisplay.Text = date;
+
+            if (lblTimeDisplay.Text != time)
+                lblTimeDisplay.Text = time;
         }
     }
 }

@@ -131,6 +131,12 @@
             lblPageTitle = new Label();
             label12 = new Label();
             pnlSidebar = new Panel();
+            flpTeacher = new FlowLayoutPanel();
+            btnddb = new Button();
+            btnstu = new Button();
+            btnSub = new Button();
+            btnSect = new Button();
+            btnSumm = new Button();
             btnActivityLog = new Button();
             btnUserLog = new Button();
             pictureBox1 = new PictureBox();
@@ -182,6 +188,7 @@
             ((System.ComponentModel.ISupportInitialize)dgvSubjects).BeginInit();
             pnlHeader.SuspendLayout();
             pnlSidebar.SuspendLayout();
+            flpTeacher.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             pnlUserLog.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvUserLog).BeginInit();
@@ -1423,6 +1430,7 @@
             // pnlSidebar
             // 
             pnlSidebar.BackColor = Color.FromArgb(26, 38, 64);
+            pnlSidebar.Controls.Add(flpTeacher);
             pnlSidebar.Controls.Add(btnActivityLog);
             pnlSidebar.Controls.Add(btnUserLog);
             pnlSidebar.Controls.Add(pictureBox1);
@@ -1442,6 +1450,86 @@
             pnlSidebar.Name = "pnlSidebar";
             pnlSidebar.Size = new Size(229, 827);
             pnlSidebar.TabIndex = 0;
+            // 
+            // flpTeacher
+            // 
+            flpTeacher.BackColor = Color.Transparent;
+            flpTeacher.Controls.Add(btnddb);
+            flpTeacher.Controls.Add(btnstu);
+            flpTeacher.Controls.Add(btnSub);
+            flpTeacher.Controls.Add(btnSect);
+            flpTeacher.Controls.Add(btnSumm);
+            flpTeacher.FlowDirection = FlowDirection.TopDown;
+            flpTeacher.Location = new Point(23, 233);
+            flpTeacher.Name = "flpTeacher";
+            flpTeacher.Size = new Size(206, 513);
+            flpTeacher.TabIndex = 9;
+            flpTeacher.WrapContents = false;
+            // 
+            // btnddb
+            // 
+            btnddb.FlatAppearance.BorderColor = Color.FromArgb(127, 178, 255);
+            btnddb.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 63, 102);
+            btnddb.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 55, 92);
+            btnddb.FlatStyle = FlatStyle.Flat;
+            btnddb.Location = new Point(3, 3);
+            btnddb.Name = "btnddb";
+            btnddb.Size = new Size(183, 45);
+            btnddb.TabIndex = 0;
+            btnddb.Text = "Dashboard";
+            btnddb.UseVisualStyleBackColor = true;
+            // 
+            // btnstu
+            // 
+            btnstu.FlatAppearance.BorderColor = Color.FromArgb(127, 178, 255);
+            btnstu.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 63, 102);
+            btnstu.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 55, 92);
+            btnstu.FlatStyle = FlatStyle.Flat;
+            btnstu.Location = new Point(3, 54);
+            btnstu.Name = "btnstu";
+            btnstu.Size = new Size(183, 45);
+            btnstu.TabIndex = 1;
+            btnstu.Text = "Students";
+            btnstu.UseVisualStyleBackColor = true;
+            // 
+            // btnSub
+            // 
+            btnSub.FlatAppearance.BorderColor = Color.FromArgb(127, 178, 255);
+            btnSub.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 63, 102);
+            btnSub.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 55, 92);
+            btnSub.FlatStyle = FlatStyle.Flat;
+            btnSub.Location = new Point(3, 105);
+            btnSub.Name = "btnSub";
+            btnSub.Size = new Size(183, 45);
+            btnSub.TabIndex = 2;
+            btnSub.Text = "Subjects";
+            btnSub.UseVisualStyleBackColor = true;
+            // 
+            // btnSect
+            // 
+            btnSect.FlatAppearance.BorderColor = Color.FromArgb(127, 178, 255);
+            btnSect.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 63, 102);
+            btnSect.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 55, 92);
+            btnSect.FlatStyle = FlatStyle.Flat;
+            btnSect.Location = new Point(3, 156);
+            btnSect.Name = "btnSect";
+            btnSect.Size = new Size(183, 45);
+            btnSect.TabIndex = 3;
+            btnSect.Text = "Sections";
+            btnSect.UseVisualStyleBackColor = true;
+            // 
+            // btnSumm
+            // 
+            btnSumm.FlatAppearance.BorderColor = Color.FromArgb(127, 178, 255);
+            btnSumm.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 63, 102);
+            btnSumm.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 55, 92);
+            btnSumm.FlatStyle = FlatStyle.Flat;
+            btnSumm.Location = new Point(3, 207);
+            btnSumm.Name = "btnSumm";
+            btnSumm.Size = new Size(183, 45);
+            btnSumm.TabIndex = 4;
+            btnSumm.Text = "Summary Repots";
+            btnSumm.UseVisualStyleBackColor = true;
             // 
             // btnActivityLog
             // 
@@ -1879,6 +1967,7 @@
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlSidebar.ResumeLayout(false);
+            flpTeacher.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             pnlUserLog.ResumeLayout(false);
             pnlUserLog.PerformLayout();
@@ -2009,5 +2098,11 @@
         private TextBox txtReportsSchoolYear;
         private Button btnPrintReport;
         private System.Windows.Forms.Timer timer1;
+        private FlowLayoutPanel flpTeacher;
+        private Button btnddb;
+        private Button btnstu;
+        private Button btnSub;
+        private Button btnSect;
+        private Button btnSumm;
     }
 }
