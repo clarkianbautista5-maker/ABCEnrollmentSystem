@@ -83,23 +83,7 @@ namespace ABCEnrollmentSystem
 
         public void Update(Subject s)
         {
-            Session.RequireLogin();
-
-            if (!Session.IsAdmin)
-            {
-                string me = MyId();
-                Subject current = null;
-                foreach (Subject x in AllRaw())
-                {
-                    if (x.SubjectCode == s.SubjectCode) { current = x; break; }
-                }
-                if (current == null)
-                    throw new RecordNotFoundException("Subject code " + s.SubjectCode + " was not found.");
-                if (current.TeacherId != me)
-                    throw new UnauthorizedAccessException("You can only edit your own subjects.");
-
-                s.TeacherId = me;
-            }
+            Session.RequireAdmin(); // view only ang teacher
 
             string sql = "UPDATE Subjects SET SubjectName=@SubjectName, Description=@Description, " +
                          "Units=@Units, TeacherId=@TeacherId WHERE SubjectCode=@SubjectCode";

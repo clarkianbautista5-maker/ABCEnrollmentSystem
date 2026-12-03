@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Text;
 
 namespace ABCEnrollmentSystem
@@ -156,6 +157,146 @@ namespace ABCEnrollmentSystem
                 list.Add(t);
             }
             return list;
+        }
+    }
+
+    // data ng Dashboard at Reports para sa naka-login na teacher
+    internal static class TeacherViewRepository
+    {
+        private static string MyId()
+        {
+            Session.RequireLogin();
+            if (!Session.IsTeacher || string.IsNullOrEmpty(Session.TeacherId))
+                throw new UnauthorizedAccessException("Teacher access required.");
+            return Session.TeacherId;
+        }
+
+        private static int Count(string sql)
+        {
+            return Convert.ToInt32(Database.GetTable(sql, MyId()).Rows[0][0]);
+        }
+
+        public static int CountStudents()
+        {
+            return Count("SELECT COUNT(DISTINCT e.StudentId) FROM Enrollments e " +
+                         "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k");
+        }
+
+        public static int CountSubjects()
+        {
+            return Count("SELECT COUNT(*) FROM Subjects WHERE TeacherId = @k");
+        }
+
+        public static int CountSections()
+        {
+            return Count("SELECT COUNT(DISTINCT e.SectionCode) FROM Enrollments e " +
+                         "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k");
+        }
+
+        public static DataTable GetGenderCounts()
+        {
+            string sql =
+                "SELECT ISNULL(NULLIF(st.Gender, ''), 'Not set') AS Gender, COUNT(*) AS Total " +
+                "FROM Students st WHERE st.StudentId IN (" +
+                "SELECT e.StudentId FROM Enrollments e " +
+                "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k) " +
+                "GROUP BY ISNULL(NULLIF(st.Gender, ''), 'Not set')";
+            return Database.GetTable(sql, MyId());
+        }
+
+        public static DataTable GetEnrollmentsPerSubject()
+        {
+            string sql =
+                "SELECT s.SubjectName, COUNT(e.EnrollmentId) AS Total FROM Subjects s " +
+                "LEFT JOIN Enrollments e ON e.SubjectCode = s.SubjectCode " +
+                "WHERE s.TeacherId = @k GROUP BY s.SubjectCode, s.SubjectName ORDER BY s.SubjectName";
+            return Database.GetTable(sql, MyId());
+        }
+
+        public static DataTable GetActivityLast7Days()
+        {
+            MyId();
+            DataTable logs = Database.GetTable(
+                "SELECT LogDate FROM ActivityLogs WHERE Username = @k " +
+                "AND LogDate >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))", Session.Username);
+
+            DataTable result = new DataTable();
+            result.Columns.Add("Day", typeof(DateTime));
+            result.Columns.Add("Total", typeof(int));
+
+            for (int i = 6; i >= 0; i--)
+            {
+                DateTime day = DateTime.Today.AddDays(-i);
+                int total = 0;
+                foreach (DataRow row in logs.Rows)
+                {
+                    if (Convert.ToDateTime(row["LogDate"]).Date == day)
+                        total++;
+                }
+                result.Rows.Add(day, total);
+            }
+            return result;
+        }
+
+        public static DataTable GetRecentActivity()
+        {
+            MyId();
+            return Database.GetTable(
+                "SELECT TOP 10 LogDate, Username, [Action], Module, Details FROM ActivityLogs " +
+                "WHERE Username = @k ORDER BY LogDate DESC", Session.Username);
+        }
+
+        public static DataTable GetClassListPerSection(string schoolYear)
+        {
+            string sql =
+                "SELECT sec.SectionName AS GroupName, st.LastName + ', ' + st.FirstName AS Item, " +
+                "st.StudentId, e.SchoolYear FROM Enrollments e " +
+                "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode " +
+                "INNER JOIN Students st ON st.StudentId = e.StudentId " +
+                "INNER JOIN Sections sec ON sec.SectionCode = e.SectionCode " +
+                "WHERE s.TeacherId = @k ORDER BY sec.SectionName, st.LastName, st.FirstName";
+            return ToReport(Database.GetTable(sql, MyId()), schoolYear);
+        }
+
+        public static DataTable GetClassListPerSubject(string schoolYear)
+        {
+            string sql =
+                "SELECT s.SubjectName AS GroupName, st.LastName + ', ' + st.FirstName AS Item, " +
+                "st.StudentId, e.SchoolYear FROM Enrollments e " +
+                "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode " +
+                "INNER JOIN Students st ON st.StudentId = e.StudentId " +
+                "WHERE s.TeacherId = @k ORDER BY s.SubjectName, st.LastName, st.FirstName";
+            return ToReport(Database.GetTable(sql, MyId()), schoolYear);
+        }
+
+        public static DataTable GetMySubjects()
+        {
+            string sql =
+                "SELECT t.LastName + ', ' + t.FirstName AS GroupName, s.SubjectName AS Item " +
+                "FROM Subjects s INNER JOIN Teachers t ON t.TeacherId = s.TeacherId " +
+                "WHERE s.TeacherId = @k ORDER BY s.SubjectName";
+            return Database.GetTable(sql, MyId());
+        }
+
+        // sinasala ang school year at inaalis ang dobleng pangalan sa iisang group
+        private static DataTable ToReport(DataTable source, string schoolYear)
+        {
+            string year = (schoolYear ?? "").Trim();
+            HashSet<string> added = new HashSet<string>();
+
+            DataTable result = new DataTable();
+            result.Columns.Add("GroupName", typeof(string));
+            result.Columns.Add("Item", typeof(string));
+
+            foreach (DataRow row in source.Rows)
+            {
+                if (year.Length > 0 && row["SchoolYear"].ToString() != year)
+                    continue;
+
+                if (added.Add(row["GroupName"] + "|" + row["StudentId"]))
+                    result.Rows.Add(row["GroupName"].ToString(), row["Item"].ToString());
+            }
+            return result;
         }
     }
 }

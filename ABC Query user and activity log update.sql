@@ -1,18 +1,13 @@
 CREATE DATABASE ABCEnrollmentDb;
 GO
-
 USE ABCEnrollmentDb;
 GO
-
 
 CREATE TABLE Teachers (
     TeacherId NVARCHAR(20) NOT NULL PRIMARY KEY,
     FirstName NVARCHAR(50) NOT NULL,
     MiddleName NVARCHAR(50) NULL,
     LastName NVARCHAR(50) NOT NULL
-    CONSTRAINT UQ_Users_Username UNIQUE (Username),
-    CONSTRAINT CK_Users_Role CHECK (Role IN ('ADMIN', 'TEACHER')),
-    CONSTRAINT FK_Users_Teachers FOREIGN KEY (TeacherId) REFERENCES Teachers(TeacherId)
 );
 
 CREATE TABLE Sections (
@@ -64,17 +59,16 @@ CREATE TABLE Enrollments (
     CONSTRAINT UQ_Enrollment UNIQUE (StudentId, SubjectCode, SchoolYear)
 );
 
-create table Users (
-UserId int identity(1,1) not null primary key,
-Username nvarchar(50) not null,
-Password nvarchar(100) not null,
-constraint UQ_Users_Username unique (Username)
+CREATE TABLE Users (
+    UserId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Username NVARCHAR(50) NOT NULL,
+    Password NVARCHAR(200) NOT NULL,
+    Role NVARCHAR(10) NOT NULL,
+    TeacherId NVARCHAR(20) NULL,
+    CONSTRAINT UQ_Users_Username UNIQUE (Username),
+    CONSTRAINT CK_Users_Role CHECK (Role IN ('ADMIN', 'TEACHER')),
+    CONSTRAINT FK_Users_Teachers FOREIGN KEY (TeacherId) REFERENCES Teachers(TeacherId)
 );
-INSERT INTO Users (Username, Password, Role, TeacherId) VALUES
-('admin',   'admin123',   'ADMIN',   NULL),
-('msantos', 'teacher123', 'TEACHER', 'T-001'),
-('jgarcia', 'teacher123', 'TEACHER', 'T-002');
-
 
 GO
 
@@ -94,14 +88,19 @@ CREATE TABLE ActivityLogs (
     Details NVARCHAR(250) NULL,
     LogDate DATETIME NOT NULL DEFAULT GETDATE()
 );
-GO
 
+GO
 
 --Pang demo kay sirrrrrr
 
 INSERT INTO Teachers (TeacherId, FirstName, MiddleName, LastName) VALUES
 ('T-001', 'Maria', 'Lopez', 'Santos'),
 ('T-002', 'Jose', 'Reyes', 'Garcia');
+
+INSERT INTO Users (Username, Password, Role, TeacherId) VALUES
+('admin',   'admin123',   'ADMIN',   NULL),
+('msantos', 'teacher123', 'TEACHER', 'T-001'),
+('jgarcia', 'teacher123', 'TEACHER', 'T-002');
 
 INSERT INTO Sections (SectionCode, SectionName, Description) VALUES
 ('SEC-A', 'Grade 11 - Newton', 'STEM strand'),
@@ -122,5 +121,5 @@ INSERT INTO Enrollments (StudentId, SubjectCode, SectionCode, SchoolYear) VALUES
 ('S-002', 'MATH11', 'SEC-A', '2026-2027'),
 ('S-002', 'PHY11',  'SEC-A', '2026-2027'),
 ('S-003', 'ENG11',  'SEC-B', '2026-2027');
-GO
 
+GO

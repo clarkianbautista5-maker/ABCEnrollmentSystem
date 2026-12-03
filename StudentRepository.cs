@@ -30,6 +30,37 @@ namespace ABCEnrollmentSystem
             return ToList(Database.GetTable(sql, MyId()));
         }
 
+        // students ng naka-login na teacher, kasama ang subject at section
+        public DataTable GetMyStudentsWithClass(string keyword)
+        {
+            string sql =
+                "SELECT st.StudentId AS [Student ID], " +
+                "st.LastName + ', ' + st.FirstName AS [Name], " +
+                "sub.SubjectName AS [Subject], " +
+                "sec.SectionName AS [Section] " +
+                "FROM Enrollments e " +
+                "INNER JOIN Students st ON st.StudentId = e.StudentId " +
+                "INNER JOIN Subjects sub ON sub.SubjectCode = e.SubjectCode " +
+                "INNER JOIN Sections sec ON sec.SectionCode = e.SectionCode " +
+                "WHERE sub.TeacherId = @k " +
+                "ORDER BY sec.SectionName, st.LastName, st.FirstName, sub.SubjectName";
+
+            DataTable all = Database.GetTable(sql, MyId());
+
+            string key = (keyword ?? "").Trim();
+            if (key.Length == 0)
+                return all;
+
+            DataTable result = all.Clone();
+            foreach (DataRow row in all.Rows)
+            {
+                string text = row["Student ID"] + " " + row["Name"];
+                if (text.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
+                    result.ImportRow(row);
+            }
+            return result;
+        }
+
         public Student GetByID(string id) //2
         {
             Session.RequireLogin();

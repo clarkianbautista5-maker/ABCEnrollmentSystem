@@ -42,7 +42,39 @@ namespace ABCEnrollmentSystem
             dgvTeachers.AutoGenerateColumns = false;
             dgvSections.AutoGenerateColumns = false;
 
+            if (Session.IsTeacher)
+            {
+                SetupTeacherStudentsView();
+                ApplyTeacherAccess();
+            }
+
             ShowDashboard();
+        }
+
+        // ===== Role based access =====
+        private void ApplyTeacherAccess()
+        {
+            // itago ang Teachers card sa dashboard
+            Control card = lblKpiTeachers.Parent;
+            if (card is Panel && !card.Controls.Contains(lblKpiStudents))
+            {
+                card.Visible = false;
+            }
+            else
+            {
+                lblKpiTeachers.Visible = false;
+            }
+        }
+
+        private bool AdminOnly()
+        {
+            if (Session.IsAdmin)
+            {
+                return true;
+            }
+
+            MessageBox.Show("Administrator access is required.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
         }
 
         private void ShowPanel(Panel panel, string title)
@@ -77,6 +109,7 @@ namespace ABCEnrollmentSystem
 
         private void btnTeachers_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
             TeacherOpen();
         }
 
@@ -156,29 +189,43 @@ namespace ABCEnrollmentSystem
                 {
                     BuildCharts();
                 }
+                bool teacher = Session.IsTeacher;
+
                 // KPI
-                lblKpiStudents.Text = DashboardRepository.CountOf("Students").ToString();
-                lblKpiSubjects.Text = DashboardRepository.CountOf("Subjects").ToString();
-                lblKpiTeachers.Text = DashboardRepository.CountOf("Teachers").ToString();
-                lblKpiSections.Text = DashboardRepository.CountOf("Sections").ToString();
+                if (teacher)
+                {
+                    lblKpiStudents.Text = TeacherViewRepository.CountStudents().ToString();
+                    lblKpiSubjects.Text = TeacherViewRepository.CountSubjects().ToString();
+                    lblKpiSections.Text = TeacherViewRepository.CountSections().ToString();
+                }
+                else
+                {
+                    lblKpiStudents.Text = DashboardRepository.CountOf("Students").ToString();
+                    lblKpiSubjects.Text = DashboardRepository.CountOf("Subjects").ToString();
+                    lblKpiTeachers.Text = DashboardRepository.CountOf("Teachers").ToString();
+                    lblKpiSections.Text = DashboardRepository.CountOf("Sections").ToString();
+                }
 
                 // Pie
                 chartGender.Series[0].Points.Clear();
-                foreach (DataRow row in DashboardRepository.GetGenderCounts().Rows)
+                DataTable genders = teacher ? TeacherViewRepository.GetGenderCounts() : DashboardRepository.GetGenderCounts();
+                foreach (DataRow row in genders.Rows)
                     chartGender.Series[0].Points.AddXY(row["Gender"].ToString(), Convert.ToInt32(row["Total"]));
 
                 // Bar
                 chartSubjects.Series[0].Points.Clear();
-                foreach (DataRow row in DashboardRepository.GetEnrollmentsPerSubject().Rows)
+                DataTable perSubject = teacher ? TeacherViewRepository.GetEnrollmentsPerSubject() : DashboardRepository.GetEnrollmentsPerSubject();
+                foreach (DataRow row in perSubject.Rows)
                     chartSubjects.Series[0].Points.AddXY(row["SubjectName"].ToString(), Convert.ToInt32(row["Total"]));
 
                 // Line
                 chartActivity.Series[0].Points.Clear();
-                foreach (DataRow row in DashboardRepository.GetActivityLast7Days().Rows)
+                DataTable activity = teacher ? TeacherViewRepository.GetActivityLast7Days() : DashboardRepository.GetActivityLast7Days();
+                foreach (DataRow row in activity.Rows)
                     chartActivity.Series[0].Points.AddXY(Convert.ToDateTime(row["Day"]).ToString("MMM dd"), Convert.ToInt32(row["Total"]));
 
                 // Recent
-                dgvRecent.DataSource = DashboardRepository.GetRecentActivity();
+                dgvRecent.DataSource = teacher ? TeacherViewRepository.GetRecentActivity() : DashboardRepository.GetRecentActivity();
             }
             catch (Exception error)
             {
@@ -210,6 +257,8 @@ namespace ABCEnrollmentSystem
 
         private void btnStudentsAdd_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             try
             {
                 using (StudentDetailsForm form = new StudentDetailsForm(_students, null))
@@ -229,6 +278,8 @@ namespace ABCEnrollmentSystem
         }
         private void btnStudentsUpdate_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             Student selected = StudentGetSelected();
             if (selected == null)
             {
@@ -256,6 +307,8 @@ namespace ABCEnrollmentSystem
 
         private void btnStudentsDelete_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             Student selected = StudentGetSelected();
             if (selected == null)
             {
@@ -287,6 +340,8 @@ namespace ABCEnrollmentSystem
 
         private void btnStudentsEnroll_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             Student selected = StudentGetSelected();
             if (selected == null)
             {
@@ -296,10 +351,43 @@ namespace ABCEnrollmentSystem
             EnrollOpen(selected.StudentId);
         }
 
+        // columns ng students grid kapag teacher
+        private void SetupTeacherStudentsView()
+        {
+            dgvStudents.Columns.Clear();
+            AddStudentColumn("Student ID");
+            AddStudentColumn("Name");
+            AddStudentColumn("Subject");
+            AddStudentColumn("Section");
+        }
+
+        private void AddStudentColumn(string name)
+        {
+            dgvStudents.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTeacher" + name.Replace(" ", ""),
+                HeaderText = name,
+                DataPropertyName = name,
+                ReadOnly = true,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            });
+        }
+
+        private void TeacherStudentsShow(string keyword)
+        {
+            dgvStudents.DataSource = new StudentRepository().GetMyStudentsWithClass(keyword);
+        }
+
         private void StudentShowAll() //get all student
         {
             try
             {
+                if (Session.IsTeacher)
+                {
+                    TeacherStudentsShow("");
+                    return;
+                }
+
                 StudentsShowList(_students.GetAll());
             }
             catch (Exception error)
@@ -319,7 +407,7 @@ namespace ABCEnrollmentSystem
             {
                 return null;
             }
-            return (Student)dgvStudents.SelectedRows[0].DataBoundItem;
+            return dgvStudents.SelectedRows[0].DataBoundItem as Student;
         }
 
 
@@ -345,6 +433,8 @@ namespace ABCEnrollmentSystem
 
         private void btnSubjectsAdd_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             try
             {
                 using (SubjectDetailsForm form = new SubjectDetailsForm(_subjects, _teachers, null))
@@ -365,6 +455,8 @@ namespace ABCEnrollmentSystem
 
         private void btnSubjectsUpdate_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             Subject selected = SubjectGetSelected();
             if (selected == null)
             {
@@ -391,6 +483,8 @@ namespace ABCEnrollmentSystem
 
         private void btnSubjectsDelete_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             Subject selected = SubjectGetSelected();
             if (selected == null)
             {
@@ -599,6 +693,8 @@ namespace ABCEnrollmentSystem
 
         private void btnSectionsAdd_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             try
             {
                 using (SectionDetailsForm form = new SectionDetailsForm(_sections, null))
@@ -618,6 +714,8 @@ namespace ABCEnrollmentSystem
         }
         private void btnSectionsUpdate_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             Section selected = SectionGetSelected();
             if (selected == null)
             {
@@ -644,6 +742,8 @@ namespace ABCEnrollmentSystem
         }
         private void btnSectionsDelete_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             Section selected = SectionGetSelected();
             if (selected == null)
             {
@@ -705,6 +805,8 @@ namespace ABCEnrollmentSystem
 
         public void EnrollOpen(string selectedStudentId)
         {
+            if (!AdminOnly()) return;
+
             _enrollFromStudents = selectedStudentId != null; //pag may id true, pag wala false
             ShowPanel(pnlEnroll, "Enroll");
 
@@ -804,6 +906,8 @@ namespace ABCEnrollmentSystem
         // All User Log
         private void btnUserLog_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             ShowPanel(pnlUserLog, "User Log");
             txtUserLogSearch.Clear();
             UserLogShowAll();
@@ -841,6 +945,8 @@ namespace ABCEnrollmentSystem
 
         private void btnActivityLog_Click(object sender, EventArgs eventArgs)
         {
+            if (!AdminOnly()) return;
+
             ShowPanel(pnlActivityLog, "Activity Log");
             txtActivityLogSearch.Clear();
             ActivityLogShowAll();
@@ -910,15 +1016,21 @@ namespace ABCEnrollmentSystem
                 {
                     case 0:
                         reportTitle = "Class List Per Section";
-                        reportData = ReportRepository.GetClassListPerSection(txtReportsSchoolYear.Text);
+                        reportData = Session.IsTeacher
+                            ? TeacherViewRepository.GetClassListPerSection(txtReportsSchoolYear.Text)
+                            : ReportRepository.GetClassListPerSection(txtReportsSchoolYear.Text);
                         break;
                     case 1:
                         reportTitle = "Subjects Enrolled Per Student";
-                        reportData = ReportRepository.GetClassListPerSubject(txtReportsSchoolYear.Text);
+                        reportData = Session.IsTeacher
+                            ? TeacherViewRepository.GetClassListPerSubject(txtReportsSchoolYear.Text)
+                            : ReportRepository.GetClassListPerSubject(txtReportsSchoolYear.Text);
                         break;
                     default:
                         reportTitle = "Subjects Assigned To Teachers";
-                        reportData = ReportRepository.GetSubjectsPerTeacher();
+                        reportData = Session.IsTeacher
+                            ? TeacherViewRepository.GetMySubjects()
+                            : ReportRepository.GetSubjectsPerTeacher();
                         break;
                 }
 
@@ -1110,6 +1222,10 @@ namespace ABCEnrollmentSystem
                 {
                     StudentShowAll();
                 }
+                else if (Session.IsTeacher)
+                {
+                    TeacherStudentsShow(searchTerm);
+                }
                 else
                 {
                     StudentsShowList(_students.Search(searchTerm));
@@ -1294,7 +1410,7 @@ namespace ABCEnrollmentSystem
                 {
                     string action = row["Action"].ToString();
                     string module = row["Module"].ToString();
-                    string description = row["Description"].ToString();
+                    string description = row["Details"].ToString();
                     DateTime date = Convert.ToDateTime(row["LogDate"]);
                     string dateText = date.ToString("dd/MM/yyyy h:mm tt");
                     string actionCheck = action.ToLower().Replace(" ", "").Replace(",", "");
@@ -1319,6 +1435,11 @@ namespace ABCEnrollmentSystem
         }
 
         private void MainForm_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void dgvStudents_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }
