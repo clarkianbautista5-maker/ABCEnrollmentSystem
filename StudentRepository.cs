@@ -20,17 +20,16 @@ namespace ABCEnrollmentSystem
             Session.RequireLogin();
 
             if (Session.IsAdmin)
-                return ToList(Database.GetTable("SELECT * FROM Students ORDER BY LastName, FirstName", null));
+                return ToList(Database.GetTable("SELECT * FROM Students WHERE IsArchived = 0 ORDER BY LastName, FirstName", null));
 
             string sql =
-                "SELECT * FROM Students WHERE StudentId IN (" +
+                "SELECT * FROM Students WHERE IsArchived = 0 AND StudentId IN (" +
                 "SELECT e.StudentID FROM Enrollments e " +
                 "INNER JOIN Subjects s ON e.SubjectCode = s.SubjectCode " +
                 "WHERE s.TeacherId=@k) ORDER BY LastName, FirstName";
             return ToList(Database.GetTable(sql, MyId()));
         }
 
-        // students ng naka-login na teacher, kasama ang subject at section
         public DataTable GetMyStudentsWithClass(string keyword)
         {
             string sql =
@@ -42,7 +41,7 @@ namespace ABCEnrollmentSystem
                 "INNER JOIN Students st ON st.StudentId = e.StudentId " +
                 "INNER JOIN Subjects sub ON sub.SubjectCode = e.SubjectCode " +
                 "INNER JOIN Sections sec ON sec.SectionCode = e.SectionCode " +
-                "WHERE sub.TeacherId = @k " +
+                "WHERE sub.TeacherId = @k AND st.IsArchived = 0 AND sub.IsArchived = 0 AND sec.IsArchived = 0 " +
                 "ORDER BY sec.SectionName, st.LastName, st.FirstName, sub.SubjectName";
 
             DataTable all = Database.GetTable(sql, MyId());
@@ -67,7 +66,7 @@ namespace ABCEnrollmentSystem
 
             if (Session.IsAdmin)
             {
-                List<Student> list = ToList(Database.GetTable("SELECT * FROM Students WHERE StudentID=@k", id));
+                List<Student> list = ToList(Database.GetTable("SELECT * FROM Students WHERE StudentID=@k AND IsArchived = 0", id));
                 return list.Count == 0 ? null : list[0];
             }
 
@@ -86,7 +85,7 @@ namespace ABCEnrollmentSystem
             if (Session.IsAdmin)
             {
                 string sql =
-                    "SELECT * FROM Students WHERE " +
+                    "SELECT * FROM (SELECT * FROM Students WHERE IsArchived = 0) AS Students WHERE " +
                     "StudentId LIKE @k OR FirstName LIKE @k OR MiddleName LIKE @k OR LastName LIKE @k " +
                     "OR (FirstName + ' ' + LastName) LIKE @k " +
                     "OR (FirstName + ' ' + MiddleName + ' ' + LastName) LIKE @k " +
@@ -113,7 +112,7 @@ namespace ABCEnrollmentSystem
                 "@Municipality, @Province, @ZipCode, @DateOfBirth, @Gender, @Mobile, @Landline, @Email, " +
                 "@GuardianName, @GuardianAddress, @GuardianMobile, @GuardianLandline)";
 
-            if (GetByID(s.StudentId) != null)
+            if (Exists(s.StudentId))
             {
                 throw new DuplicateRecordException($"Student ID {s.StudentId} already exists.");
             }
@@ -129,7 +128,7 @@ namespace ABCEnrollmentSystem
                 "HouseNo=@HouseNo, Street=@Street, Municipality=@Municipality, Province=@Province, " +
                 "ZipCode=@ZipCode, DateOfBirth=@DateOfBirth, Gender=@Gender, Mobile=@Mobile, " +
                 "Landline=@Landline, Email=@Email, GuardianName=@GuardianName, GuardianAddress=@GuardianAddress, " +
-                "GuardianMobile=@GuardianMobile, GuardianLandline=@GuardianLandline WHERE StudentId=@StudentId";
+                "GuardianMobile=@GuardianMobile, GuardianLandline=@GuardianLandline WHERE StudentId=@StudentId AND IsArchived = 0";
 
             int rows = Database.Execute(sql, ToValues(s));
             if (rows == 0)
@@ -145,11 +144,16 @@ namespace ABCEnrollmentSystem
             Dictionary<string, object> values = new Dictionary<string, object>();
             values["@id"] = id;
 
-            int rows = Database.Execute("DELETE FROM Students WHERE StudentId=@id", values);
+            int rows = Database.Execute("UPDATE Students SET IsArchived = 1 WHERE StudentId=@id AND IsArchived = 0", values);
             if (rows == 0)
             {
                 throw new RecordNotFoundException($"Student ID {id} not found.");
             }
+        }
+
+        private static bool Exists(string id)
+        {
+            return Database.GetTable("SELECT 1 FROM Students WHERE StudentId=@k", id).Rows.Count > 0;
         }
 
         private static bool Matches(Student s, string key)

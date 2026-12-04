@@ -20,21 +20,21 @@ namespace ABCEnrollmentSystem
             Session.RequireLogin();
 
             if (Session.IsAdmin)
-                return ToList(Database.GetTable("SELECT * FROM Teachers ORDER BY LastName, FirstName", null));
+                return ToList(Database.GetTable("SELECT * FROM Teachers WHERE IsArchived = 0 ORDER BY LastName, FirstName", null));
 
-            //sariling record ng teacher lang ang makikita.
-            return ToList(Database.GetTable("SELECT * FROM Teachers WHERE TeacherId=@k", MyId()));
+
+            return ToList(Database.GetTable("SELECT * FROM Teachers WHERE TeacherId=@k AND IsArchived = 0", MyId()));
         }
 
         public Teacher GetByID(string id) //2
         {
             Session.RequireLogin();
 
-            // kapag admin, kahit sino. Kapag teacher, sarili lang. 
+
             if (!Session.IsAdmin && id != MyId())
                 return null;
 
-            List<Teacher> list = ToList(Database.GetTable("SELECT * FROM Teachers WHERE TeacherId=@k", id));
+            List<Teacher> list = ToList(Database.GetTable("SELECT * FROM Teachers WHERE TeacherId=@k AND IsArchived = 0", id));
             if (list.Count == 0)
             {
                 return null;
@@ -49,7 +49,7 @@ namespace ABCEnrollmentSystem
             if (Session.IsAdmin)
             {
                 string sql =
-                    "SELECT * FROM Teachers WHERE " +
+                    "SELECT * FROM (SELECT * FROM Teachers WHERE IsArchived = 0) AS Teachers WHERE " +
                     "TeacherId LIKE @k OR FirstName LIKE @k OR MiddleName LIKE @k OR LastName LIKE @k " +
                     "OR (FirstName + ' ' + LastName) LIKE @k " +
                     "OR (FirstName + ' ' + MiddleName + ' ' + LastName) LIKE @k " +
@@ -70,7 +70,7 @@ namespace ABCEnrollmentSystem
             string sql =
                 "INSERT INTO Teachers (TeacherId, FirstName, MiddleName, LastName) " +
                 "VALUES (@TeacherId, @FirstName, @MiddleName, @LastName)";
-            if (GetByID(t.TeacherId) != null)
+            if (Exists(t.TeacherId))
             {
                 throw new DuplicateRecordException($"Teacher ID {t.TeacherId} already exists.");
             }
@@ -87,6 +87,7 @@ namespace ABCEnrollmentSystem
             }
             catch
             {
+
                 Dictionary<string, object> v = new Dictionary<string, object>();
                 v["@id"] = t.TeacherId;
                 Database.Execute("DELETE FROM Teachers WHERE TeacherId=@id", v);
@@ -102,7 +103,7 @@ namespace ABCEnrollmentSystem
 
             string sql =
                 "UPDATE Teachers SET FirstName=@FirstName, MiddleName=@MiddleName, LastName=@LastName " +
-                "WHERE TeacherId=@TeacherId";
+                "WHERE TeacherId=@TeacherId AND IsArchived = 0";
             int rows = Database.Execute(sql, ToValues(t));
             if (rows == 0)
             {
@@ -113,17 +114,20 @@ namespace ABCEnrollmentSystem
         public void Delete(string id)
         {
             Session.RequireAdmin();
-            Dictionary<string, object> acct = new Dictionary<string, object>();
-            acct["@id"] = id;
-            Database.Execute("DELETE FROM Users WHERE TeacherId=@id AND Role='TEACHER'", acct);
 
             Dictionary<string, object> values = new Dictionary<string, object>();
             values["@id"] = id;
-            int rows = Database.Execute("DELETE FROM Teachers WHERE TeacherId=@id", values);
+            int rows = Database.Execute("UPDATE Teachers SET IsArchived = 1 WHERE TeacherId=@id AND IsArchived = 0", values);
             if (rows == 0)
             {
                 throw new RecordNotFoundException($"Teacher ID {id} not found.");
             }
+        }
+
+  
+        private static bool Exists(string id)
+        {
+            return Database.GetTable("SELECT 1 FROM Teachers WHERE TeacherId=@k", id).Rows.Count > 0;
         }
 
         private static bool Matches(Teacher t, string key)
@@ -179,27 +183,32 @@ namespace ABCEnrollmentSystem
         public static int CountStudents()
         {
             return Count("SELECT COUNT(DISTINCT e.StudentId) FROM Enrollments e " +
-                         "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k");
+                         "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode " +
+                         "INNER JOIN Students st ON st.StudentId = e.StudentId " +
+                         "WHERE s.TeacherId = @k AND s.IsArchived = 0 AND st.IsArchived = 0");
         }
 
         public static int CountSubjects()
         {
-            return Count("SELECT COUNT(*) FROM Subjects WHERE TeacherId = @k");
+            return Count("SELECT COUNT(*) FROM Subjects WHERE TeacherId = @k AND IsArchived = 0");
         }
 
         public static int CountSections()
         {
             return Count("SELECT COUNT(DISTINCT e.SectionCode) FROM Enrollments e " +
-                         "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k");
+                         "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode " +
+                         "INNER JOIN Sections sec ON sec.SectionCode = e.SectionCode " +
+                         "WHERE s.TeacherId = @k AND s.IsArchived = 0 AND sec.IsArchived = 0");
         }
 
         public static DataTable GetGenderCounts()
         {
             string sql =
                 "SELECT ISNULL(NULLIF(st.Gender, ''), 'Not set') AS Gender, COUNT(*) AS Total " +
-                "FROM Students st WHERE st.StudentId IN (" +
+                "FROM Students st WHERE st.IsArchived = 0 AND st.StudentId IN (" +
                 "SELECT e.StudentId FROM Enrollments e " +
-                "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k) " +
+                "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode " +
+                "WHERE s.TeacherId = @k AND s.IsArchived = 0) " +
                 "GROUP BY ISNULL(NULLIF(st.Gender, ''), 'Not set')";
             return Database.GetTable(sql, MyId());
         }
@@ -209,7 +218,9 @@ namespace ABCEnrollmentSystem
             string sql =
                 "SELECT s.SubjectName, COUNT(e.EnrollmentId) AS Total FROM Subjects s " +
                 "LEFT JOIN Enrollments e ON e.SubjectCode = s.SubjectCode " +
-                "WHERE s.TeacherId = @k GROUP BY s.SubjectCode, s.SubjectName ORDER BY s.SubjectName";
+                "AND e.StudentId IN (SELECT StudentId FROM Students WHERE IsArchived = 0) " +
+                "WHERE s.TeacherId = @k AND s.IsArchived = 0 " +
+                "GROUP BY s.SubjectCode, s.SubjectName ORDER BY s.SubjectName";
             return Database.GetTable(sql, MyId());
         }
 
@@ -254,7 +265,8 @@ namespace ABCEnrollmentSystem
                 "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode " +
                 "INNER JOIN Students st ON st.StudentId = e.StudentId " +
                 "INNER JOIN Sections sec ON sec.SectionCode = e.SectionCode " +
-                "WHERE s.TeacherId = @k ORDER BY sec.SectionName, st.LastName, st.FirstName";
+                "WHERE s.TeacherId = @k AND s.IsArchived = 0 AND st.IsArchived = 0 AND sec.IsArchived = 0 " +
+                "ORDER BY sec.SectionName, st.LastName, st.FirstName";
             return ToReport(Database.GetTable(sql, MyId()), schoolYear);
         }
 
@@ -265,7 +277,8 @@ namespace ABCEnrollmentSystem
                 "st.StudentId, e.SchoolYear FROM Enrollments e " +
                 "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode " +
                 "INNER JOIN Students st ON st.StudentId = e.StudentId " +
-                "WHERE s.TeacherId = @k ORDER BY s.SubjectName, st.LastName, st.FirstName";
+                "WHERE s.TeacherId = @k AND s.IsArchived = 0 AND st.IsArchived = 0 " +
+                "ORDER BY s.SubjectName, st.LastName, st.FirstName";
             return ToReport(Database.GetTable(sql, MyId()), schoolYear);
         }
 
@@ -274,11 +287,10 @@ namespace ABCEnrollmentSystem
             string sql =
                 "SELECT t.LastName + ', ' + t.FirstName AS GroupName, s.SubjectName AS Item " +
                 "FROM Subjects s INNER JOIN Teachers t ON t.TeacherId = s.TeacherId " +
-                "WHERE s.TeacherId = @k ORDER BY s.SubjectName";
+                "WHERE s.TeacherId = @k AND s.IsArchived = 0 ORDER BY s.SubjectName";
             return Database.GetTable(sql, MyId());
         }
 
-        // sinasala ang school year at inaalis ang dobleng pangalan sa iisang group
         private static DataTable ToReport(DataTable source, string schoolYear)
         {
             string year = (schoolYear ?? "").Trim();

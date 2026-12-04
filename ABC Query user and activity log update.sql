@@ -7,13 +7,15 @@ CREATE TABLE Teachers (
     TeacherId NVARCHAR(20) NOT NULL PRIMARY KEY,
     FirstName NVARCHAR(50) NOT NULL,
     MiddleName NVARCHAR(50) NULL,
-    LastName NVARCHAR(50) NOT NULL
+    LastName NVARCHAR(50) NOT NULL,
+    IsArchived BIT NOT NULL DEFAULT 0
 );
 
 CREATE TABLE Sections (
     SectionCode NVARCHAR(20) NOT NULL PRIMARY KEY,
     SectionName NVARCHAR(100) NOT NULL,
-    Description NVARCHAR(200) NULL
+    Description NVARCHAR(200) NULL,
+    IsArchived BIT NOT NULL DEFAULT 0
 );
 
 CREATE TABLE Students (
@@ -34,7 +36,8 @@ CREATE TABLE Students (
     GuardianName NVARCHAR(150) NULL,
     GuardianAddress NVARCHAR(250) NULL,
     GuardianMobile NVARCHAR(20) NULL,
-    GuardianLandline NVARCHAR(20) NULL
+    GuardianLandline NVARCHAR(20) NULL,
+    IsArchived BIT NOT NULL DEFAULT 0
 );
 
 CREATE TABLE Subjects (
@@ -43,6 +46,7 @@ CREATE TABLE Subjects (
     Description NVARCHAR(200) NULL,
     Units INT NOT NULL,
     TeacherId NVARCHAR(20) NOT NULL,
+    IsArchived BIT NOT NULL DEFAULT 0,
     CONSTRAINT FK_Subjects_Teachers FOREIGN KEY (TeacherId) REFERENCES Teachers(TeacherId)
 );
 

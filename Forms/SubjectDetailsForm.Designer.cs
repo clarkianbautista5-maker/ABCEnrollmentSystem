@@ -111,9 +111,9 @@
             label3.ForeColor = Color.FromArgb(232, 238, 252);
             label3.Location = new Point(10, 84);
             label3.Name = "label3";
-            label3.Size = new Size(100, 23);
+            label3.Size = new Size(100, 35);
             label3.TabIndex = 7;
-            label3.Text = "Description";
+            label3.Text = "Description (optional)";
             label3.TextAlign = ContentAlignment.MiddleRight;
             // 
             // txtDescription

@@ -16,7 +16,7 @@ namespace ABCEnrollmentSystem
         }
         private List<Subject> AllRaw()
         {
-            return ToList(Database.GetTable("SELECT * FROM Subjects ORDER BY SubjectCode", null));
+            return ToList(Database.GetTable("SELECT * FROM Subjects WHERE IsArchived = 0 ORDER BY SubjectCode", null));
         }
 
         public List<Subject> GetAll() //1
@@ -27,7 +27,7 @@ namespace ABCEnrollmentSystem
                 return AllRaw();
 
             return ToList(Database.GetTable(
-                "SELECT * FROM Subjects WHERE TeacherId=@k ORDER BY SubjectCode", MyId()));
+                "SELECT * FROM Subjects WHERE TeacherId=@k AND IsArchived = 0 ORDER BY SubjectCode", MyId()));
         }
 
         public Subject GetByID(string id) //2
@@ -35,7 +35,7 @@ namespace ABCEnrollmentSystem
             Session.RequireLogin();
 
             List<Subject> list = ToList(Database.GetTable(
-                "SELECT * FROM Subjects WHERE SubjectCode = @k", id));
+                "SELECT * FROM Subjects WHERE SubjectCode = @k AND IsArchived = 0", id));
             if (list.Count == 0)
                 return null;
 
@@ -51,7 +51,7 @@ namespace ABCEnrollmentSystem
 
             if (Session.IsAdmin)
             {
-                string sql = "SELECT * FROM Subjects WHERE SubjectCode LIKE @k OR SubjectName LIKE @k " +
+                string sql = "SELECT * FROM Subjects WHERE IsArchived = 0 AND (SubjectCode LIKE @k OR SubjectName LIKE @k) " +
                              "ORDER BY SubjectCode";
                 return ToList(Database.GetTable(sql, "%" + keyword + "%"));
             }
@@ -70,6 +70,9 @@ namespace ABCEnrollmentSystem
             string sql = "INSERT INTO Subjects (SubjectCode, SubjectName, Description, Units, TeacherId) " +
                          "VALUES (@SubjectCode, @SubjectName, @Description, @Units, @TeacherId)";
 
+            if (Database.GetTable("SELECT 1 FROM Subjects WHERE SubjectCode=@k", s.SubjectCode).Rows.Count > 0)
+                throw new DuplicateRecordException("Subject code " + s.SubjectCode + " already exists.");
+
             foreach (Subject existing in AllRaw())
             {
                 if (existing.SubjectCode == s.SubjectCode)
@@ -86,7 +89,7 @@ namespace ABCEnrollmentSystem
             Session.RequireAdmin(); // view only ang teacher
 
             string sql = "UPDATE Subjects SET SubjectName=@SubjectName, Description=@Description, " +
-                         "Units=@Units, TeacherId=@TeacherId WHERE SubjectCode=@SubjectCode";
+                         "Units=@Units, TeacherId=@TeacherId WHERE SubjectCode=@SubjectCode AND IsArchived = 0";
 
             foreach (Subject existing in AllRaw())
             {
@@ -108,7 +111,7 @@ namespace ABCEnrollmentSystem
 
             Dictionary<string, object> values = new Dictionary<string, object>();
             values["@id"] = id;
-            int rows = Database.Execute("DELETE FROM Subjects WHERE SubjectCode = @id", values);
+            int rows = Database.Execute("UPDATE Subjects SET IsArchived = 1 WHERE SubjectCode = @id AND IsArchived = 0", values);
             if (rows == 0)
                 throw new RecordNotFoundException("Subject code " + id + " was not found.");
         }

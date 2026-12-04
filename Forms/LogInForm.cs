@@ -17,6 +17,9 @@ namespace ABCEnrollmentSystem.Forms
         {
             InitializeComponent();
             ClearErrors();
+            txtUser.KeyDown += txtUser_KeyDown;
+            txtPass.KeyDown += txtPass_KeyDown;
+
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
@@ -43,7 +46,28 @@ namespace ABCEnrollmentSystem.Forms
         {
             UpdateDateTime();
             Timer.Start();
+
+            txtUser.Focus();
         }
+
+        private void Timer_Tick(object sender, EventArgs e)
+        {
+            UpdateDateTime();
+        }
+        private void UpdateDateTime()
+        {
+            DateTime now = DateTime.Now;
+
+            string date = now.ToString("MMMM dd, yyyy");
+            string time = now.ToString("hh:mm tt");
+
+            if (lbldatedisplay.Text != date)
+                lbldatedisplay.Text = date;
+
+            if (lblTimeDisplay.Text != time)
+                lblTimeDisplay.Text = time;
+        }
+
         private bool CheckPassword(DataRow row, string password)
         {
             string stored = row["Password"].ToString();
@@ -83,11 +107,11 @@ namespace ABCEnrollmentSystem.Forms
             {
                 return;
             }
-
             try
             {
                 DataTable table = Database.GetTable(
-                    "SELECT UserId, Username, Password, Role, TeacherId FROM Users WHERE Username = @k", username);
+                    "SELECT UserId, Username, Password, Role, TeacherId FROM Users WHERE Username = @k " +
+                    "AND (TeacherId IS NULL OR TeacherId NOT IN (SELECT TeacherId FROM Teachers WHERE IsArchived = 1))", username);
 
                 if (table.Rows.Count == 1 && CheckPassword(table.Rows[0], password))
                 {
@@ -98,12 +122,12 @@ namespace ABCEnrollmentSystem.Forms
                         row["Username"].ToString(),
                         row["Role"].ToString(),
                         row["TeacherId"].ToString());
-
                     LogRepository.AddUserLog("Login");
 
                     this.Hide();
                     MainForm main = new MainForm();
                     main.ShowDialog();
+
 
                     Session.Clear();
 
@@ -161,24 +185,6 @@ namespace ABCEnrollmentSystem.Forms
                 e.SuppressKeyPress = true;
             }
 
-        }
-
-        private void Timer_Tick(object sender, EventArgs e)
-        {
-            UpdateDateTime();
-        }
-        private void UpdateDateTime()
-        {
-            DateTime now = DateTime.Now;
-
-            string date = now.ToString("MMMM dd, yyyy");
-            string time = now.ToString("hh:mm tt");
-
-            if (lbldatedisplay.Text != date)
-                lbldatedisplay.Text = date;
-
-            if (lblTimeDisplay.Text != time)
-                lblTimeDisplay.Text = time;
         }
     }
 }

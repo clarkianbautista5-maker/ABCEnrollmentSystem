@@ -45,7 +45,7 @@ namespace ABCEnrollmentSystem.Forms
                 }
                 else
                 {
-                    txtStudentId.Text = MakeNextStudentId(); 
+                    txtStudentId.Text = MakeNextStudentId();
                 }
 
             }
@@ -235,7 +235,7 @@ namespace ABCEnrollmentSystem.Forms
 
             s.DateOfBirth = dtpBirthDate.Value;
             s.Gender = cboGender.SelectedItem?.ToString();
-            
+
             s.Mobile = txtMobile.Text.Trim();
             s.Email = txtEmail.Text.Trim();
             s.Landline = txtLandline.Text.Trim();
@@ -248,16 +248,26 @@ namespace ABCEnrollmentSystem.Forms
             return s;
         }
 
+        private static List<string> AllStudentIds()
+        {
+            List<string> ids = new List<string>();
+            foreach (DataRow row in Database.GetTable("SELECT StudentId FROM Students", null).Rows)
+            {
+                ids.Add(row["StudentId"].ToString());
+            }
+            return ids;
+        }
+
         private string MakeNextStudentId()
         {
-            string prefix = "02000" + DateTime.Now.ToString("yy");   
-            int highest = 0; 
+            string prefix = "02000" + DateTime.Now.ToString("yy");
+            int highest = 0;
 
-            foreach (Student s in _repo.GetAll())
+            foreach (string existingId in AllStudentIds())
             {
-                if (s.StudentId.StartsWith(prefix))   
+                if (existingId.StartsWith(prefix))
                 {
-                    string numberPart = s.StudentId.Substring(prefix.Length);   
+                    string numberPart = existingId.Substring(prefix.Length);
                     int number = 0;
                     try
                     {
@@ -265,7 +275,7 @@ namespace ABCEnrollmentSystem.Forms
                     }
                     catch (FormatException)
                     {
-                        number = 0; 
+                        number = 0;
                     }
 
                     if (number > highest)
@@ -275,7 +285,7 @@ namespace ABCEnrollmentSystem.Forms
                 }
             }
 
-            return prefix + (highest + 1).ToString("0000"); 
+            return prefix + (highest + 1).ToString("0000");
         }
     }
 }

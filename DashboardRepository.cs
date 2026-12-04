@@ -14,7 +14,7 @@ namespace ABCEnrollmentSystem
             if (Array.IndexOf(allowed, table) < 0)
                 throw new ArgumentException("Invalid table name.");
 
-            DataTable t = Database.GetTable("SELECT COUNT(*) AS Total FROM " + table, null);
+            DataTable t = Database.GetTable("SELECT COUNT(*) AS Total FROM " + table + " WHERE IsArchived = 0", null);
             return Convert.ToInt32(t.Rows[0]["Total"]);
         }
 
@@ -23,7 +23,7 @@ namespace ABCEnrollmentSystem
         {
             return Database.GetTable(
                 "SELECT ISNULL(NULLIF(Gender, ''), 'Not set') AS Gender, COUNT(*) AS Total " +
-                "FROM Students " +
+                "FROM Students WHERE IsArchived = 0 " +
                 "GROUP BY ISNULL(NULLIF(Gender, ''), 'Not set')", null);
         }
 
@@ -34,6 +34,8 @@ namespace ABCEnrollmentSystem
                 "SELECT s.SubjectName, COUNT(e.EnrollmentId) AS Total " +
                 "FROM Subjects s " +
                 "LEFT JOIN Enrollments e ON e.SubjectCode = s.SubjectCode " +
+                "AND e.StudentId IN (SELECT StudentId FROM Students WHERE IsArchived = 0) " +
+                "WHERE s.IsArchived = 0 " +
                 "GROUP BY s.SubjectName " +
                 "ORDER BY Total DESC", null);
         }

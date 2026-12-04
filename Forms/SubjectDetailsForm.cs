@@ -93,12 +93,7 @@ namespace ABCEnrollmentSystem.Forms
                 txtSubjectName.Focus();
                 return false;
             }
-            if (string.IsNullOrWhiteSpace(txtDescription.Text))
-            {
-                MessageBox.Show("Description is required.", "Missing Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtDescription.Focus();
-                return false;
-            }
+            
             if (nudUnits.Value <= 0)
             {
                 MessageBox.Show("Units must be a positive number.", "Missing Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);

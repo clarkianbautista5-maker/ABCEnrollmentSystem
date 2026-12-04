@@ -10,7 +10,7 @@ namespace ABCEnrollmentSystem
         // sections kung saan may enrollment sa subject ng teacher
         private const string MySections =
             "SectionCode IN (SELECT e.SectionCode FROM Enrollments e " +
-            "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k)";
+            "INNER JOIN Subjects s ON s.SubjectCode = e.SubjectCode WHERE s.TeacherId = @k AND s.IsArchived = 0)";
 
         private static string MyId()
         {
@@ -25,10 +25,10 @@ namespace ABCEnrollmentSystem
             Session.RequireLogin();
 
             if (Session.IsAdmin)
-                return ToList(Database.GetTable("SELECT * FROM Sections ORDER BY SectionCode", null));
+                return ToList(Database.GetTable("SELECT * FROM Sections WHERE IsArchived = 0 ORDER BY SectionCode", null));
 
             return ToList(Database.GetTable(
-                "SELECT * FROM Sections WHERE " + MySections + " ORDER BY SectionCode", MyId()));
+                "SELECT * FROM Sections WHERE IsArchived = 0 AND " + MySections + " ORDER BY SectionCode", MyId()));
         }
 
         public Section GetByID(string id) //2
@@ -37,7 +37,7 @@ namespace ABCEnrollmentSystem
 
             if (Session.IsAdmin)
             {
-                List<Section> list = ToList(Database.GetTable("SELECT * FROM Sections WHERE SectionCode = @k", id));
+                List<Section> list = ToList(Database.GetTable("SELECT * FROM Sections WHERE SectionCode = @k AND IsArchived = 0", id));
                 return list.Count == 0 ? null : list[0];
             }
 
@@ -55,7 +55,7 @@ namespace ABCEnrollmentSystem
 
             if (Session.IsAdmin)
             {
-                string sql = "SELECT * FROM Sections WHERE SectionCode LIKE @k OR SectionName LIKE @k " +
+                string sql = "SELECT * FROM Sections WHERE IsArchived = 0 AND (SectionCode LIKE @k OR SectionName LIKE @k) " +
                              "ORDER BY SectionCode";
                 return ToList(Database.GetTable(sql, "%" + keyword + "%"));
             }
@@ -73,7 +73,7 @@ namespace ABCEnrollmentSystem
 
             string sql = "INSERT INTO Sections (SectionCode, SectionName, Description) " +
                          "VALUES (@SectionCode, @SectionName, @Description)";
-            if (GetByID(s.SectionCode) != null)
+            if (Database.GetTable("SELECT 1 FROM Sections WHERE SectionCode=@k", s.SectionCode).Rows.Count > 0) // kasama ang archived
             {
                 throw new DuplicateRecordException("Section code " + s.SectionCode + " already exists.");
             }
@@ -85,7 +85,7 @@ namespace ABCEnrollmentSystem
             Session.RequireAdmin();
 
             string sql = "UPDATE Sections SET SectionName=@SectionName, Description=@Description " +
-                         "WHERE SectionCode=@SectionCode";
+                         "WHERE SectionCode=@SectionCode AND IsArchived = 0";
             int rows = Database.Execute(sql, ToValues(s));
             if (rows == 0)
             {
@@ -99,7 +99,7 @@ namespace ABCEnrollmentSystem
 
             Dictionary<string, object> values = new Dictionary<string, object>();
             values["@id"] = id;
-            int rows = Database.Execute("DELETE FROM Sections WHERE SectionCode=@id", values);
+            int rows = Database.Execute("UPDATE Sections SET IsArchived = 1 WHERE SectionCode=@id AND IsArchived = 0", values);
             if (rows == 0)
             {
                 throw new RecordNotFoundException("Section code " + id + " was not found.");
