@@ -128,6 +128,9 @@
             btnSubjectsUpdate = new Button();
             btnSubjectsDelete = new Button();
             pnlHeader = new Panel();
+            lblrole = new Label();
+            lblUser = new Label();
+            pbp = new PictureBox();
             lblPageTitle = new Label();
             label12 = new Label();
             pnlSidebar = new Panel();
@@ -187,6 +190,7 @@
             pnlSubjects.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvSubjects).BeginInit();
             pnlHeader.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)pbp).BeginInit();
             pnlSidebar.SuspendLayout();
             flpTeacher.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
@@ -1398,6 +1402,9 @@
             // pnlHeader
             // 
             pnlHeader.BackColor = Color.FromArgb(26, 38, 64);
+            pnlHeader.Controls.Add(lblrole);
+            pnlHeader.Controls.Add(lblUser);
+            pnlHeader.Controls.Add(pbp);
             pnlHeader.Controls.Add(lblPageTitle);
             pnlHeader.Controls.Add(label12);
             pnlHeader.Dock = DockStyle.Top;
@@ -1406,6 +1413,36 @@
             pnlHeader.Name = "pnlHeader";
             pnlHeader.Size = new Size(914, 80);
             pnlHeader.TabIndex = 1;
+            // 
+            // lblrole
+            // 
+            lblrole.AutoSize = true;
+            lblrole.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblrole.ForeColor = Color.Silver;
+            lblrole.Location = new Point(372, 48);
+            lblrole.Name = "lblrole";
+            lblrole.Size = new Size(50, 17);
+            lblrole.TabIndex = 4;
+            lblrole.Text = "label11";
+            // 
+            // lblUser
+            // 
+            lblUser.AutoSize = true;
+            lblUser.Font = new Font("Segoe UI", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblUser.Location = new Point(365, 20);
+            lblUser.Name = "lblUser";
+            lblUser.Size = new Size(73, 25);
+            lblUser.TabIndex = 3;
+            lblUser.Text = "label11";
+            // 
+            // pbp
+            // 
+            pbp.Location = new Point(276, 11);
+            pbp.Name = "pbp";
+            pbp.Size = new Size(78, 62);
+            pbp.SizeMode = PictureBoxSizeMode.StretchImage;
+            pbp.TabIndex = 2;
+            pbp.TabStop = false;
             // 
             // lblPageTitle
             // 
@@ -1966,6 +2003,7 @@
             ((System.ComponentModel.ISupportInitialize)dgvSubjects).EndInit();
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)pbp).EndInit();
             pnlSidebar.ResumeLayout(false);
             flpTeacher.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
@@ -2104,5 +2142,8 @@
         private Button btnSub;
         private Button btnSect;
         private Button btnSumm;
+        private PictureBox pbp;
+        private Label lblUser;
+        private Label lblrole;
     }
 }

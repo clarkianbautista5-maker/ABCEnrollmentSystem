@@ -42,7 +42,7 @@ namespace ABCEnrollmentSystem
             dgvTeachers.AutoGenerateColumns = false;
             dgvSections.AutoGenerateColumns = false;
 
-           btnddb.Click += btnDashboard_Click;
+            btnddb.Click += btnDashboard_Click;
             btnstu.Click += btnStudents_Click;
             btnSub.Click += btnSubjects_Click;
             btnSect.Click += btnSections_Click;
@@ -293,7 +293,7 @@ namespace ABCEnrollmentSystem
                 {
                     if (form.ShowDialog() == DialogResult.OK)
                     {
-                      
+
                         StudentShowAll();
                         LogRepository.AddActivityLog("Add", "Students", "Added a new student");
                     }
@@ -1473,11 +1473,26 @@ namespace ABCEnrollmentSystem
                 btnTeachers.Visible = btnEnroll.Visible =
                 btnUserLog.Visible = btnActivityLog.Visible = false;
             }
+            LoadProfile();
+
+
         }
 
         private void dgvStudents_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }
+        private void LoadProfile()
+        {
+            lblUser.Text = Session.CurrentUser;
+            lblrole.Text = Session.Role;
+
+            if (string.Equals(Session.Role, "ADMIN", StringComparison.OrdinalIgnoreCase))
+                pbp.Image = Properties.Resources.admin_profile;
+            else
+                pbp.Image = Properties.Resources.profile_default_navy;
+
+        }
+
     }
 }

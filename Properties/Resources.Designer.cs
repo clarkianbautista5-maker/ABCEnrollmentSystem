@@ -73,9 +73,29 @@ namespace ABCEnrollmentSystem.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap admin_profile {
+            get {
+                object obj = ResourceManager.GetObject("admin_profile", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap iconAbc {
             get {
                 object obj = ResourceManager.GetObject("iconAbc", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap profile_default_navy {
+            get {
+                object obj = ResourceManager.GetObject("profile_default_navy", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

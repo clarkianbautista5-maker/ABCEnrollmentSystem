@@ -84,7 +84,7 @@ namespace ABCEnrollmentSystem.Forms
         }
         private void btnLogIn_Click(object sender, EventArgs e)
         {
-            ClearErrors();
+           
 
             string username = txtUser.Text.Trim();
             string password = txtPass.Text;
