@@ -1484,14 +1484,27 @@ namespace ABCEnrollmentSystem
         }
         private void LoadProfile()
         {
-            lblUser.Text = Session.CurrentUser;
             lblrole.Text = Session.Role;
+
+            if (Session.IsTeacher)
+            {
+                TeacherRepository repo = new TeacherRepository();
+                Teacher me = repo.GetByID(Session.TeacherId);
+
+                if (me != null)
+                    lblUser.Text = me.LastName;
+                else
+                    lblUser.Text = Session.CurrentUser;
+            }
+            else
+            {
+                lblUser.Text = Session.CurrentUser;
+            }
 
             if (string.Equals(Session.Role, "ADMIN", StringComparison.OrdinalIgnoreCase))
                 pbp.Image = Properties.Resources.admin_profile;
             else
                 pbp.Image = Properties.Resources.profile_default_navy;
-
         }
 
     }
