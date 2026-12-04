@@ -50,11 +50,19 @@ namespace ABCEnrollmentSystem.Forms
                 Subject s = GetSubject();
                 if (_subject == null)
                 {
-                    _repo.Add(s);
+                    DialogResult confirm = MessageBox.Show("Are you sure you want to add this subject?", "Confirm Add", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (confirm == DialogResult.Yes)
+                    {
+                        _repo.Add(s);
+                    }
                 }
                 else
                 {
-                    _repo.Update(s);
+                    DialogResult confirm = MessageBox.Show("Are you sure you want to update this subject?", "Confirm Update", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (confirm == DialogResult.Yes)
+                    {
+                        _repo.Update(s);
+                    }
                 }
                 this.DialogResult = DialogResult.OK;
             }

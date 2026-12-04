@@ -66,11 +66,19 @@ namespace ABCEnrollmentSystem.Forms
                 Student s = GetStudent();
                 if (_student == null)
                 {
-                    _repo.Add(s);
+                    DialogResult confirm = MessageBox.Show("Are you sure you want to add this student?", "Confirm Add", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (confirm == DialogResult.Yes)
+                    {
+                        _repo.Add(s);
+                    }
                 }
                 else
                 {
-                    _repo.Update(s);
+                    DialogResult confirm = MessageBox.Show("Are you sure you want to update this student?", "Confirm Update", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (confirm == DialogResult.Yes)
+                    {
+                        _repo.Update(s);
+                    }
                 }
                 this.DialogResult = DialogResult.OK;
 
@@ -189,18 +197,7 @@ namespace ABCEnrollmentSystem.Forms
             }
 
             //Guardian
-            if (string.IsNullOrWhiteSpace(txtGuardianName.Text))
-            {
-                MessageBox.Show("Guardian Name is required.", "Missing Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtGuardianName.Focus();
-                return false;
-            }
-            if (string.IsNullOrWhiteSpace(txtGuardianAddress.Text))
-            {
-                MessageBox.Show("Guardian Address is required.", "Missing Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtGuardianAddress.Focus();
-                return false;
-            }
+            
             string guardianMobile = txtGuardianMobile.Text.Trim();
             if (guardianMobile != "" && (guardianMobile.Length != 11 || !guardianMobile.StartsWith("09") || guardianMobile.Trim("0123456789".ToCharArray()) != ""))
             {
@@ -215,6 +212,14 @@ namespace ABCEnrollmentSystem.Forms
                 txtGuardianLandline.Focus();
                 return false;
             }
+            string gurdianNumber = txtGuardianMobile.Text.Trim();
+            if (string.IsNullOrWhiteSpace(gurdianNumber))
+            {
+                MessageBox.Show("Guardian Mobile is required.", "Missing Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtGuardianMobile.Focus();
+                return false;
+            }
+
 
             return true;
         }

@@ -70,9 +70,9 @@
             groupBox1.Controls.Add(label5);
             groupBox1.Controls.Add(label4);
             groupBox1.Controls.Add(label3);
-            groupBox1.Location = new Point(391, 74);
+            groupBox1.Location = new Point(406, 28);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(644, 686);
+            groupBox1.Size = new Size(505, 588);
             groupBox1.TabIndex = 1;
             groupBox1.TabStop = false;
             // 
@@ -81,7 +81,7 @@
             lblerrorpass.AutoSize = true;
             lblerrorpass.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblerrorpass.ForeColor = Color.Red;
-            lblerrorpass.Location = new Point(214, 306);
+            lblerrorpass.Location = new Point(125, 261);
             lblerrorpass.Name = "lblerrorpass";
             lblerrorpass.Size = new Size(43, 17);
             lblerrorpass.TabIndex = 12;
@@ -93,7 +93,7 @@
             lblErrorUser.AutoSize = true;
             lblErrorUser.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblErrorUser.ForeColor = Color.Red;
-            lblErrorUser.Location = new Point(214, 204);
+            lblErrorUser.Location = new Point(125, 177);
             lblErrorUser.Name = "lblErrorUser";
             lblErrorUser.Size = new Size(43, 17);
             lblErrorUser.TabIndex = 11;
@@ -105,7 +105,7 @@
             txtUser.BackColor = Color.FromArgb(34, 50, 83);
             txtUser.BorderStyle = BorderStyle.FixedSingle;
             txtUser.ForeColor = Color.FromArgb(232, 238, 252);
-            txtUser.Location = new Point(214, 174);
+            txtUser.Location = new Point(125, 147);
             txtUser.Name = "txtUser";
             txtUser.Size = new Size(238, 27);
             txtUser.TabIndex = 0;
@@ -117,7 +117,7 @@
             btnExit.BackColor = Color.FromArgb(34, 50, 83);
             btnExit.FlatStyle = FlatStyle.Flat;
             btnExit.ForeColor = Color.FromArgb(232, 238, 252);
-            btnExit.Location = new Point(242, 514);
+            btnExit.Location = new Point(153, 461);
             btnExit.Name = "btnExit";
             btnExit.Size = new Size(185, 48);
             btnExit.TabIndex = 9;
@@ -130,7 +130,7 @@
             btnLogIn.BackColor = Color.FromArgb(34, 50, 83);
             btnLogIn.FlatStyle = FlatStyle.Flat;
             btnLogIn.ForeColor = Color.FromArgb(232, 238, 252);
-            btnLogIn.Location = new Point(242, 431);
+            btnLogIn.Location = new Point(153, 378);
             btnLogIn.Name = "btnLogIn";
             btnLogIn.Size = new Size(185, 48);
             btnLogIn.TabIndex = 8;
@@ -142,7 +142,7 @@
             // 
             checkBox1.AutoSize = true;
             checkBox1.ForeColor = Color.FromArgb(232, 238, 252);
-            checkBox1.Location = new Point(214, 337);
+            checkBox1.Location = new Point(138, 292);
             checkBox1.Name = "checkBox1";
             checkBox1.Size = new Size(134, 24);
             checkBox1.TabIndex = 7;
@@ -155,7 +155,7 @@
             txtPass.BackColor = Color.FromArgb(34, 50, 83);
             txtPass.BorderStyle = BorderStyle.FixedSingle;
             txtPass.ForeColor = Color.FromArgb(232, 238, 252);
-            txtPass.Location = new Point(214, 276);
+            txtPass.Location = new Point(125, 231);
             txtPass.Name = "txtPass";
             txtPass.PasswordChar = '●';
             txtPass.Size = new Size(238, 27);
@@ -166,7 +166,7 @@
             // 
             label6.AutoSize = true;
             label6.ForeColor = Color.FromArgb(232, 238, 252);
-            label6.Location = new Point(214, 249);
+            label6.Location = new Point(125, 204);
             label6.Name = "label6";
             label6.Size = new Size(73, 20);
             label6.TabIndex = 3;
@@ -176,7 +176,7 @@
             // 
             label5.AutoSize = true;
             label5.ForeColor = Color.FromArgb(232, 238, 252);
-            label5.Location = new Point(214, 150);
+            label5.Location = new Point(125, 123);
             label5.Name = "label5";
             label5.Size = new Size(78, 20);
             label5.TabIndex = 2;
@@ -186,7 +186,7 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Segoe UI", 7.20000029F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label4.ForeColor = Color.FromArgb(232, 238, 252);
+            label4.ForeColor = Color.Silver;
             label4.Location = new Point(30, 61);
             label4.Name = "label4";
             label4.Size = new Size(223, 17);
@@ -242,7 +242,7 @@
             // 
             label7.AutoSize = true;
             label7.ForeColor = Color.DeepSkyBlue;
-            label7.Location = new Point(107, 288);
+            label7.Location = new Point(105, 294);
             label7.Name = "label7";
             label7.Size = new Size(69, 20);
             label7.TabIndex = 13;
@@ -252,7 +252,7 @@
             // 
             lbldatedisplay.AutoSize = true;
             lbldatedisplay.ForeColor = Color.FromArgb(232, 238, 252);
-            lbldatedisplay.Location = new Point(79, 332);
+            lbldatedisplay.Location = new Point(77, 338);
             lbldatedisplay.Name = "lbldatedisplay";
             lbldatedisplay.Size = new Size(50, 20);
             lbldatedisplay.TabIndex = 14;
@@ -263,7 +263,7 @@
             lblTimeDisplay.AutoSize = true;
             lblTimeDisplay.Font = new Font("Segoe UI", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblTimeDisplay.ForeColor = Color.FromArgb(232, 238, 252);
-            lblTimeDisplay.Location = new Point(107, 379);
+            lblTimeDisplay.Location = new Point(105, 385);
             lblTimeDisplay.Name = "lblTimeDisplay";
             lblTimeDisplay.Size = new Size(63, 25);
             lblTimeDisplay.TabIndex = 15;
@@ -273,7 +273,7 @@
             // 
             label8.AutoSize = true;
             label8.ForeColor = Color.DeepSkyBlue;
-            label8.Location = new Point(107, 425);
+            label8.Location = new Point(105, 431);
             label8.Name = "label8";
             label8.Size = new Size(69, 20);
             label8.TabIndex = 14;
@@ -291,14 +291,14 @@
             groupBox2.Controls.Add(lbldatedisplay);
             groupBox2.Location = new Point(-3, -11);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(289, 841);
+            groupBox2.Size = new Size(289, 731);
             groupBox2.TabIndex = 16;
             groupBox2.TabStop = false;
             // 
             // label12
             // 
             label12.ForeColor = Color.FromArgb(242, 184, 75);
-            label12.Location = new Point(78, 796);
+            label12.Location = new Point(79, 605);
             label12.Name = "label12";
             label12.Size = new Size(115, 32);
             label12.TabIndex = 17;
@@ -315,9 +315,10 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(26, 38, 64);
-            ClientSize = new Size(1143, 827);
+            ClientSize = new Size(1031, 667);
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
+            MaximizeBox = false;
             Name = "LogInForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "ABC Senior High -  Log In";

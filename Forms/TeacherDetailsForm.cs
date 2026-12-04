@@ -43,8 +43,6 @@ namespace ABCEnrollmentSystem.Forms
                 }
             };
         }
-
-        // Nagpapalit sa pagitan ng detalye ng teacher at ng account panel
         private void ShowStep(int step)
         {
             _step = step;
@@ -58,18 +56,22 @@ namespace ABCEnrollmentSystem.Forms
 
             pnlAccount.Visible = account;
             if (account)
+            {
                 pnlAccount.BringToFront();
+            }
+            else
+            {
+                pnlAccount.SendToBack();
+            }
 
-            groupBox1.Text = account ? "Login Account" : "Teacher Details";
-            btnSave.Text = "Save";
-            btnCancel.Text = account ? "Back" : "Cancel";
+
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (_step == 1)
             {
-                if (!ValidateInput()) //false if valid //true if invalid
+                if (!ValidateInput())
                 {
                     return;
                 }
@@ -87,6 +89,17 @@ namespace ABCEnrollmentSystem.Forms
                 {
                     return;
                 }
+            }
+
+            // confirmation bago mag-save
+            string message = _teacher == null
+                ? "Do you want to save this new teacher?"
+                : "Do you want to save the changes to this teacher?";
+
+            DialogResult confirm = MessageBox.Show(message, "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm == DialogResult.No)
+            {
+                return;
             }
 
             try
@@ -133,6 +146,10 @@ namespace ABCEnrollmentSystem.Forms
         {
             if (_step == 2)
             {
+                txtUsername.Clear();
+                txtPassword.Clear();
+                txtConfirm.Clear();
+
                 ShowStep(1);
                 return;
             }
@@ -198,6 +215,11 @@ namespace ABCEnrollmentSystem.Forms
             t.MiddleName = txtMiddleName.Text.Trim();
             t.LastName = txtLastName.Text.Trim();
             return t;
+        }
+
+        private void TeacherDetailsForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

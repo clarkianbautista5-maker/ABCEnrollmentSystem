@@ -1528,7 +1528,7 @@
             btnSumm.Name = "btnSumm";
             btnSumm.Size = new Size(183, 45);
             btnSumm.TabIndex = 4;
-            btnSumm.Text = "Summary Repots";
+            btnSumm.Text = "Summary Reports";
             btnSumm.UseVisualStyleBackColor = true;
             // 
             // btnActivityLog

@@ -293,6 +293,7 @@ namespace ABCEnrollmentSystem
                 {
                     if (form.ShowDialog() == DialogResult.OK)
                     {
+                      
                         StudentShowAll();
                         LogRepository.AddActivityLog("Add", "Students", "Added a new student");
                     }
